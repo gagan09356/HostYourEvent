@@ -1,0 +1,30 @@
+{
+  "workspace": "hostYourEvent",
+  "hub": {
+    "title": "hostYourEvent",
+    "url": "https://www.notion.so/430c1d09b16b81ad9f81c6f908a985cc"
+  },
+  "pages": {
+    "classDiagrams": {
+      "title": "Class Diagrams",
+      "url": "https://www.notion.so/430c1d09b16b811c907bedb4a4b8562c"
+    },
+    "codeFlowDiagrams": {
+      "title": "Code Flow Diagrams",
+      "url": "https://www.notion.so/430c1d09b16b8193a7b6fc825894c51d"
+    }
+  },
+  "databases": {
+    "tasks": {
+      "title": "Tasks",
+      "url": "https://www.notion.so/430c1d09b16b813ba970fa8dbb102446",
+      "properties": {
+        "name": "Name",
+        "status": "Status",
+        "stage": "Stage",
+        "notes": "Notes"
+      },
+      "statusDone": "Done"
+    }
+  }
+}

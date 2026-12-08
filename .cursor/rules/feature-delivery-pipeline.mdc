@@ -1,0 +1,18 @@
+---
+description: Run the five-stage feature delivery pipeline and sync each stage to Notion
+alwaysApply: true
+---
+
+# Feature delivery pipeline
+
+When the user asks to implement a feature, run a prompt through the pipeline, or says to use the subagents / feature pipeline, run these project subagents **in order**. Do not skip stages. Do not start coding before prompt review and planning finish.
+
+1. **prompt-reviewer** — clarify the request; stop if Ready is NO and ask the user the blocking questions.
+2. **execution-planner** — plan from the clarified prompt; get user OK if the plan is large or risky, otherwise continue.
+3. **coder** — implement from the plan handoff only.
+4. **testcase-generator** — add tests for the implementation.
+5. **final-reviewer** — review prompt/plan/code/tests and report verdict.
+
+**After every completed stage**, run **notion-sync** to append: a Done task in the Tasks DB, class-diagram deltas (if types changed), and code-flow deltas (if behavior changed). Use targets in `.cursor/notion-hub.json`. Do not recreate the hub.
+
+Pass each stage's output into the next agent's prompt. Summarize stage results for the user briefly between stages. Prefer these named subagents over ad-hoc general agents for this workflow.
