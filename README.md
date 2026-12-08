@@ -1,54 +1,132 @@
-# hostYourEvent
+# 🎉 hostYourEvent
 
-Spring Boot backend for booking venues for parties, marriages, and similar events — built **step by step**.
+<div align="center">
 
-## Vision (later stages)
+  <img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=26&duration=3000&pause=1000&color=6366F1&center=true&vCenter=true&width=600&lines=Plan+Events.+Book+Venues.;Invite+Guests.+Create+Memories.;One+Platform+for+Every+Celebration!" alt="Typing SVG" />
 
-1. Users book a **venue** for a specific event with a **people / guest limit**.
-2. The **venue owner** can **accept** (or manage) the booking.
-3. After confirmation, the booker **invites guests** via **email** or **WhatsApp**.
-4. Invites include a **QR code** with a **designed template**.
-5. Venue owners can later **verify guest presence** when invitees arrive (QR check-in).
+  ### 🥳 Your Events, Your Venues, Your Memories.
 
-These features are **not implemented yet**. We ship one slice at a time.
+  **A smart event and venue booking platform built with Spring Boot.**
+
+  <br/>
+
+  ![Java](https://img.shields.io/badge/Java-17-orange?style=for-the-badge&logo=openjdk)
+  ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.x-6DB33F?style=for-the-badge&logo=springboot)
+  ![MySQL](https://img.shields.io/badge/MySQL-Database-4479A1?style=for-the-badge&logo=mysql)
+  ![JWT](https://img.shields.io/badge/Security-JWT-black?style=for-the-badge&logo=jsonwebtokens)
+
+  ![Status](https://img.shields.io/badge/Project-In%20Development-yellow?style=flat-square)
+  ![Authentication](https://img.shields.io/badge/Auth-Implemented-success?style=flat-square)
+  ![License](https://img.shields.io/badge/License-TBD-lightgrey?style=flat-square)
+
+</div>
 
 ---
 
-## What exists today (auth foundation)
+## 🌟 About the Project
 
-| Capability | Details |
-|------------|---------|
-| Local signup / login | Email + password (BCrypt) |
-| Google signup / login | Client sends Google **ID token**; server verifies |
-| JWT | `accessToken` (1h) + `refreshToken` (7d) |
-| Roles | `USER` (default on signup), `HOST`, `ADMIN` |
-| Profile | `GET /auth/me` with Bearer access token |
+**hostYourEvent** is a venue booking platform designed to simplify organizing parties, weddings, birthdays, corporate events, and other celebrations.
 
-`HOST` / `ADMIN` exist as roles but are **not** self-assignable at signup.
+The goal is to connect people looking for venues with venue owners, making the entire event booking and guest management process seamless.
 
-### API
+### 💡 The Vision
 
-**`POST /auth/signup`** → `201`
+Imagine managing your entire event from one place:
 
-```json
-{ "email": "you@example.com", "password": "secret123", "fullName": "Optional" }
+1. 🏛️ **Discover & Book** — Find venues and book them based on availability and guest capacity.
+2. 🤝 **Owner Approval** — Venue owners review, accept, or reject booking requests.
+3. 💌 **Invite Guests** — Send invitations through Email or WhatsApp.
+4. 🎨 **Beautiful Invitations** — Generate personalized invitations with QR codes.
+5. 📲 **Smart Check-in** — Verify guest entry by scanning QR codes at the venue.
+
+> 🚧 These are planned features. Development is incremental, with one feature delivered at a time.
+
+---
+
+## 🚀 Current Features
+
+### 🔐 Authentication & Authorization
+
+The authentication foundation is currently implemented.
+
+| Feature | Description | Status |
+|:---|:---|:---:|
+| 📝 Local Signup | Email and password registration | ✅ |
+| 🔑 Local Login | Secure login using BCrypt | ✅ |
+| 🌐 Google Authentication | Google ID token verification | ✅ |
+| 🎟️ JWT Authentication | Access token (1h) + Refresh token (7d) | ✅ |
+| 👤 Role Management | USER, HOST, ADMIN | ✅ |
+| 🪪 User Profile | Retrieve authenticated user via `/auth/me` | ✅ |
+| 🔄 Token Refresh API | Refresh endpoint | 🔜 |
+
+**Role-based access**
+
+- `USER` — Default role assigned during signup.
+- `HOST` — Venue owner role.
+- `ADMIN` — Administrative role.
+
+⚠️ `HOST` and `ADMIN` cannot be self-assigned during registration.
+
+---
+
+## 🔌 API Documentation
+
+Base URL:
+
+```text
+http://localhost:8080
 ```
 
-Google:
+### 1️⃣ Register a User
+
+`POST /auth/signup`
+
+**Request:**
 
 ```json
-{ "provider": "GOOGLE", "idToken": "<google-id-token>" }
+{
+  "email": "you@example.com",
+  "password": "secret123",
+  "fullName": "John Doe"
+}
 ```
 
-**`POST /auth/login`** → `200`
+**Response:** `201 Created`
+
+### 2️⃣ Google Signup / Login
+
+Send the Google ID token obtained from the frontend.
 
 ```json
-{ "email": "you@example.com", "password": "secret123" }
+{
+  "provider": "GOOGLE",
+  "idToken": "<google-id-token>"
+}
 ```
 
-or Google (`provider` + `idToken`).
+### 3️⃣ Login
 
-Response:
+`POST /auth/login`
+
+**Local authentication:**
+
+```json
+{
+  "email": "you@example.com",
+  "password": "secret123"
+}
+```
+
+**Google authentication:**
+
+```json
+{
+  "provider": "GOOGLE",
+  "idToken": "<google-id-token>"
+}
+```
+
+**Response:** `200 OK`
 
 ```json
 {
@@ -57,93 +135,250 @@ Response:
 }
 ```
 
-**`GET /auth/me`** → `200`  
-Header: `Authorization: Bearer <accessToken>`
+### 4️⃣ Get Current User
+
+`GET /auth/me`
+
+**Headers:**
+
+```http
+Authorization: Bearer <accessToken>
+```
+
+**Response:** `200 OK`
 
 ```json
 {
   "id": 1,
   "email": "you@example.com",
-  "fullName": "Optional",
+  "fullName": "John Doe",
   "role": "USER"
 }
 ```
 
-| Status | When |
-|--------|------|
+### 📊 HTTP Response Codes
+
+| Status | Meaning |
+|:---:|:---|
+| `200` | Request successful |
+| `201` | User created successfully |
 | `400` | Validation errors |
-| `401` | Bad credentials, invalid Google token, missing/invalid access JWT |
+| `401` | Invalid credentials or JWT |
 | `409` | Email already registered |
 
-**Notes**
+### 🔎 JWT Token Information
 
-- Use the **access** token for protected routes. Refresh tokens are issued but there is **no** `/auth/refresh` endpoint yet.
-- Claims on both JWTs: `sub` (user id), `email`, `role`, `token_type` (`access` \| `refresh`).
+| Property | Access Token | Refresh Token |
+|:---|:---|:---|
+| Expiration | 1 hour | 7 days |
+| Purpose | API authentication | Future token renewal |
+| `token_type` | `access` | `refresh` |
+
+Both tokens contain:
+
+- `sub` — User ID
+- `email` — User email
+- `role` — User role
+- `token_type` — Token type
+
+> ⚠️ Refresh tokens are currently issued but `/auth/refresh` has not been implemented. Use access tokens for protected endpoints.
 
 ---
 
-## Stack
+## 🛠️ Technology Stack
 
-- Java 17, Spring Boot 4.x
-- Spring Web MVC, Spring Security, Spring Data JPA
-- MySQL
-- JWT (JJWT), Google ID token verification
+| Technology | Purpose |
+|:---|:---|
+| ☕ Java 17 | Backend programming language |
+| 🍃 Spring Boot 4.x | Application framework |
+| 🌐 Spring Web MVC | REST API development |
+| 🔐 Spring Security | Authentication & authorization |
+| 🗄️ Spring Data JPA | Database persistence |
+| 🐬 MySQL | Relational database |
+| 🎟️ JJWT | JWT generation and validation |
+| 🌍 Google Identity | Google ID token verification |
+| 🧪 JUnit | Backend testing |
 
-### Package layout
+---
 
-```
+## 🏗️ Project Architecture
+
+```text
 com.hostyourevent
-├── controller      # AuthController
-├── service         # AuthService, JwtService
-├── repository      # UserRepository
-├── entity          # User, Role, AuthProvider
-├── config          # SecurityConfig, JWT filter, UserPrincipal
+│
+├── controller
+│   └── AuthController
+│
+├── service
+│   ├── AuthService
+│   └── JwtService
+│
+├── repository
+│   └── UserRepository
+│
+├── entity
+│   ├── User
+│   ├── Role
+│   └── AuthProvider
+│
+├── config
+│   ├── SecurityConfig
+│   ├── JWT Filter
+│   └── UserPrincipal
+│
 ├── dtos
+│
 ├── exceptions
-└── utils           # GoogleTokenVerifier
+│
+└── utils
+    └── GoogleTokenVerifier
+```
+
+### 🔄 Authentication Flow
+
+```mermaid
+flowchart TD
+    A["👤 User"] --> B{"Choose Login Method"}
+    B -->|Email & Password| C["🔐 Spring Security"]
+    B -->|Google| D["🌐 Google ID Token"]
+    D --> E["✅ Verify Google Token"]
+    E --> C
+    C --> F["🗄️ User Repository"]
+    F --> G["🎟️ Generate JWT Tokens"]
+    G --> H["🚀 Authenticated User"]
+    H --> I["📄 GET /auth/me"]
 ```
 
 ---
 
-## Run locally
+## ⚙️ Getting Started
 
-### Prerequisites
+Follow these steps to run the backend locally.
 
-- JDK 17+
-- MySQL with a database (default name: `hostyourevent`)
-- Schema compatible with the `users` entity (`spring.jpa.hibernate.ddl-auto=validate`)
+### 📋 Prerequisites
 
-### Config
+Make sure you have:
 
-Set via env or override in `src/main/resources/application.properties`:
+- ☕ JDK 17+
+- 🐬 MySQL installed and running
+- 🧰 Git
+- 🖥️ IntelliJ IDEA (recommended)
 
-| Variable | Purpose |
-|----------|---------|
-| `SPRING_DATASOURCE_URL` | JDBC URL (default `jdbc:mysql://localhost:3306/hostyourevent`) |
-| `SPRING_DATASOURCE_USERNAME` | DB user |
-| `SPRING_DATASOURCE_PASSWORD` | DB password |
-| `APP_JWT_SECRET` | JWT signing secret (override the local placeholder before real use) |
-| `APP_GOOGLE_CLIENT_ID` | Google OAuth client ID for ID-token verification |
+### 1️⃣ Clone the Repository
 
-### Commands
+```bash
+git clone <your-repository-url>
+cd hostYourEvent
+```
+
+### 2️⃣ Create the Database
+
+```sql
+CREATE DATABASE hostyourevent;
+```
+
+Make sure your database schema is compatible with the `users` entity.
+
+The application currently uses:
+
+```properties
+spring.jpa.hibernate.ddl-auto=validate
+```
+
+### 3️⃣ Configure Environment Variables
+
+Configure the following environment variables:
+
+| Variable | Description |
+|:---|:---|
+| `SPRING_DATASOURCE_URL` | MySQL JDBC connection URL |
+| `SPRING_DATASOURCE_USERNAME` | Database username |
+| `SPRING_DATASOURCE_PASSWORD` | Database password |
+| `APP_JWT_SECRET` | JWT signing secret |
+| `APP_GOOGLE_CLIENT_ID` | Google OAuth client ID |
+
+Example:
+
+```bash
+export SPRING_DATASOURCE_URL="jdbc:mysql://localhost:3306/hostyourevent"
+export SPRING_DATASOURCE_USERNAME="root"
+export SPRING_DATASOURCE_PASSWORD="your_password"
+export APP_JWT_SECRET="your_secret_key"
+export APP_GOOGLE_CLIENT_ID="your_google_client_id"
+```
+
+🔒 **Security tip:** Never commit real passwords, JWT secrets, or Google credentials to GitHub.
+
+### 4️⃣ Run the Application
+
+Start Spring Boot:
 
 ```bash
 ./mvnw spring-boot:run
+```
+
+### 5️⃣ Run Tests
+
+```bash
 ./mvnw test
+```
+
+🎉 Your backend is now ready!
+
+---
+
+## 🗺️ Development Roadmap
+
+The project is being developed incrementally.
+
+- [x] 🔐 Authentication foundation
+- [x] 📝 Local signup and login
+- [x] 🌐 Google authentication
+- [x] 🎟️ JWT access and refresh token generation
+- [x] 👤 User roles and profile API
+- [ ] 🏛️ Venue management
+- [ ] 📅 Venue availability management
+- [ ] 📦 Booking management
+- [ ] 🤝 Owner booking approval / rejection
+- [ ] 💌 Email and WhatsApp invitations
+- [ ] 🎨 QR-based invitation templates
+- [ ] 📲 Guest QR check-in
+- [ ] 📊 Event analytics and dashboard
+
+---
+
+## 📚 Project Documentation
+
+Architecture diagrams, technical decisions, and delivery tasks are maintained in the project Notion hub.
+
+📁 Configuration reference:
+
+```text
+.cursor/notion-hub.json
 ```
 
 ---
 
-## Roadmap (high level)
+## 🤝 Contributing
 
-- [x] Auth foundation (signup / login / JWT / roles / `/auth/me`)
-- [ ] Venues & availability
-- [ ] Bookings with guest limits + owner accept/reject
-- [ ] Guest invites (email / WhatsApp) + QR + templates
-- [ ] On-site QR verification
+Contributions, suggestions, and ideas are welcome!
+
+1. Fork the repository.
+2. Create a feature branch.
+3. Implement your changes.
+4. Add or update tests.
+5. Submit a pull request.
 
 ---
 
-## Docs
+<div align="center">
 
-Architecture diagrams and delivery tasks live in the project Notion hub (see `.cursor/notion-hub.json`).
+  ## ❤️ Built for Every Celebration
+
+  **hostYourEvent — From booking a venue to welcoming your guests.**
+
+  🎉 🥳 💍 🎂 🎊
+
+  <sub>Building something special, one feature at a time.</sub>
+
+</div>
