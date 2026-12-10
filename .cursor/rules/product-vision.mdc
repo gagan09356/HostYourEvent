@@ -1,0 +1,24 @@
+---
+description: hostYourEvent product vision and staged roadmap — keep scope step by step
+alwaysApply: true
+---
+
+# Product vision (hostYourEvent)
+
+Long-term product (build later, not all at once):
+
+1. Users book a **venue** for a specific event with a **people/guest limit**.
+2. **Venue owner** can **accept** (or manage) the booking.
+3. After booking is confirmed, the booker can **invite guests** via **email** or **WhatsApp**.
+4. Invites include a **QR code** plus a **designed template**.
+5. Venue owner can later verify guest presence via QR (related future flow).
+
+## Delivery rule
+
+Go **step by step**. Do not implement booking, venues, invites, WhatsApp, QR, or email templates unless the user asks for that next slice. Prefer the feature-delivery pipeline for each slice.
+
+## Already done (foundation)
+
+- Auth: signup/login (password + Google ID token), JWT access + refresh, roles `USER` / `HOST` / `ADMIN`, `/auth/me`
+- Layered packages: `controller`, `service`, `repository`, `entity`, `config`, `dtos`, `exceptions`, `utils`
+- Notion hub for diagrams + tasks (see `.cursor/notion-hub.json`)
