@@ -1,11 +1,10 @@
 package com.hostyourevent.config;
 
-import com.hostyourevent.exceptions.ErrorResponse;
+import com.hostyourevent.exceptions.ErrorResponseWriter;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
-import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
@@ -15,18 +14,18 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
-import tools.jackson.databind.json.JsonMapper;
 
 @Configuration
 @EnableWebSecurity
 public class SecurityConfig {
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
-    private final JsonMapper jsonMapper;
+    private final ErrorResponseWriter errorResponseWriter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter, JsonMapper jsonMapper) {
+    public SecurityConfig(
+            JwtAuthenticationFilter jwtAuthenticationFilter, ErrorResponseWriter errorResponseWriter) {
         this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-        this.jsonMapper = jsonMapper;
+        this.errorResponseWriter = errorResponseWriter;
     }
 
     @Bean
@@ -38,17 +37,23 @@ public class SecurityConfig {
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.POST, "/auth/signup", "/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/me").authenticated()
+                        .requestMatchers("/venues", "/venues/**").hasAnyRole("HOST", "ADMIN")
                         .anyRequest().authenticated())
-                .exceptionHandling(ex -> ex.authenticationEntryPoint((request, response, authException) -> {
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-                    ErrorResponse body = new ErrorResponse(
-                            HttpServletResponse.SC_UNAUTHORIZED,
-                            "Unauthorized",
-                            "Authentication required",
-                            request.getRequestURI());
-                    jsonMapper.writeValue(response.getOutputStream(), body);
-                }))
+                .exceptionHandling(ex -> ex
+                        .authenticationEntryPoint((request, response, authException) ->
+                                errorResponseWriter.write(
+                                        request,
+                                        response,
+                                        HttpServletResponse.SC_UNAUTHORIZED,
+                                        "Unauthorized",
+                                        "Authentication required"))
+                        .accessDeniedHandler((request, response, accessDeniedException) ->
+                                errorResponseWriter.write(
+                                        request,
+                                        response,
+                                        HttpServletResponse.SC_FORBIDDEN,
+                                        "Forbidden",
+                                        "Access denied")))
                 .httpBasic(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

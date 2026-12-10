@@ -1,7 +1,7 @@
 package com.hostyourevent.config;
 
 import com.hostyourevent.exceptions.ApiException;
-import com.hostyourevent.exceptions.ErrorResponse;
+import com.hostyourevent.exceptions.ErrorResponseWriter;
 import com.hostyourevent.service.JwtService;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -9,24 +9,22 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import org.springframework.http.HttpHeaders;
-import org.springframework.http.MediaType;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.OncePerRequestFilter;
-import tools.jackson.databind.json.JsonMapper;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
-    private final JsonMapper jsonMapper;
+    private final ErrorResponseWriter errorResponseWriter;
 
-    public JwtAuthenticationFilter(JwtService jwtService, JsonMapper jsonMapper) {
+    public JwtAuthenticationFilter(JwtService jwtService, ErrorResponseWriter errorResponseWriter) {
         this.jwtService = jwtService;
-        this.jsonMapper = jsonMapper;
+        this.errorResponseWriter = errorResponseWriter;
     }
 
     @Override
@@ -55,14 +53,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             filterChain.doFilter(request, response);
         } catch (ApiException ex) {
             SecurityContextHolder.clearContext();
-            writeUnauthorized(response, request.getRequestURI(), ex.getMessage());
+            errorResponseWriter.write(
+                    request,
+                    response,
+                    HttpServletResponse.SC_UNAUTHORIZED,
+                    "Unauthorized",
+                    ex.getMessage());
         }
-    }
-
-    private void writeUnauthorized(HttpServletResponse response, String path, String message) throws IOException {
-        response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-        response.setContentType(MediaType.APPLICATION_JSON_VALUE);
-        ErrorResponse body = new ErrorResponse(HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized", message, path);
-        jsonMapper.writeValue(response.getOutputStream(), body);
     }
 }
