@@ -23,6 +23,12 @@ public class Address extends BaseModel {
     @Column(nullable = false)
     private String pincode;
 
+    @Column(nullable = false)
+    private String email;
+
+    @Column(nullable = false)
+    private String phone;
+
     private Double latitude;
 
     private Double longitude;
@@ -65,6 +71,22 @@ public class Address extends BaseModel {
 
     public void setPincode(String pincode) {
         this.pincode = pincode;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public Double getLatitude() {

@@ -6,20 +6,26 @@ import com.hostyourevent.dtos.AddressResponse;
 import com.hostyourevent.dtos.CreateVenueRequest;
 import com.hostyourevent.dtos.HallRequest;
 import com.hostyourevent.dtos.HallResponse;
+import com.hostyourevent.dtos.PricingRequest;
+import com.hostyourevent.dtos.PricingResponse;
 import com.hostyourevent.dtos.UpdateVenueRequest;
 import com.hostyourevent.dtos.UpdateVenueStatusRequest;
 import com.hostyourevent.dtos.VenueResponse;
 import com.hostyourevent.entity.Address;
 import com.hostyourevent.entity.Hall;
+import com.hostyourevent.entity.Pricing;
 import com.hostyourevent.entity.Role;
 import com.hostyourevent.entity.User;
 import com.hostyourevent.entity.Venue;
 import com.hostyourevent.entity.VenueStatus;
 import com.hostyourevent.exceptions.ApiException;
+import com.hostyourevent.repository.HallRepository;
 import com.hostyourevent.repository.UserRepository;
 import com.hostyourevent.repository.VenueRepository;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -33,13 +39,17 @@ import org.springframework.util.StringUtils;
 public class VenueService {
 
     private static final int MAX_PAGE_SIZE = 100;
+    private static final String DEFAULT_CURRENCY = "INR";
 
     private final VenueRepository venueRepository;
     private final UserRepository userRepository;
+    private final HallRepository hallRepository;
 
-    public VenueService(VenueRepository venueRepository, UserRepository userRepository) {
+    public VenueService(
+            VenueRepository venueRepository, UserRepository userRepository, HallRepository hallRepository) {
         this.venueRepository = venueRepository;
         this.userRepository = userRepository;
+        this.hallRepository = hallRepository;
     }
 
     @Transactional
@@ -105,6 +115,26 @@ public class VenueService {
         return toResponse(venue);
     }
 
+    @Transactional
+    public PricingResponse updateHallPricing(
+            UserPrincipal principal, Long venueId, Long hallId, PricingRequest request) {
+        requireHostOrAdmin(principal);
+        Venue venue = loadAccessibleVenue(principal, venueId);
+        Hall hall = hallRepository
+                .findByIdAndVenueIdWithPricing(hallId, venue.getId())
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Hall not found"));
+
+        String currency = normalizeCurrency(request.getCurrency());
+        Pricing pricing = hall.getPricing();
+        if (pricing == null) {
+            pricing = new Pricing();
+            hall.setPricing(pricing);
+        }
+        pricing.setAmount(request.getAmount());
+        pricing.setCurrency(currency);
+        return toPricingResponse(pricing);
+    }
+
     private Venue loadAccessibleVenue(UserPrincipal principal, Long id) {
         Venue venue = venueRepository.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Venue not found"));
@@ -142,6 +172,8 @@ public class VenueService {
         address.setState(request.getState().trim());
         address.setCountry(request.getCountry().trim());
         address.setPincode(request.getPincode().trim());
+        address.setEmail(request.getEmail().trim());
+        address.setPhone(request.getPhone().trim());
         address.setLatitude(request.getLatitude());
         address.setLongitude(request.getLongitude());
     }
@@ -157,8 +189,33 @@ public class VenueService {
             hall.setCapacity(hallRequest.getCapacity());
             hall.setActivities(sanitizeStrings(hallRequest.getActivities()));
             hall.setOfferings(sanitizeStrings(hallRequest.getOfferings()));
+            hall.setPricing(mapPricing(hallRequest.getPricing()));
             venue.addHall(hall);
         }
+    }
+
+    private Pricing mapPricing(PricingRequest request) {
+        if (request == null || request.getAmount() == null) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Hall pricing amount is required");
+        }
+        if (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Hall pricing amount must be greater than zero");
+        }
+        Pricing pricing = new Pricing();
+        pricing.setAmount(request.getAmount());
+        pricing.setCurrency(normalizeCurrency(request.getCurrency()));
+        return pricing;
+    }
+
+    private String normalizeCurrency(String currency) {
+        if (!StringUtils.hasText(currency)) {
+            return DEFAULT_CURRENCY;
+        }
+        String normalized = currency.trim().toUpperCase(Locale.ROOT);
+        if (!DEFAULT_CURRENCY.equals(normalized)) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Only INR currency is supported");
+        }
+        return normalized;
     }
 
     private List<String> sanitizeStrings(List<String> values) {
@@ -213,6 +270,8 @@ public class VenueService {
                 address.getState(),
                 address.getCountry(),
                 address.getPincode(),
+                address.getEmail(),
+                address.getPhone(),
                 address.getLatitude(),
                 address.getLongitude());
     }
@@ -223,6 +282,14 @@ public class VenueService {
                 hall.getName(),
                 hall.getCapacity(),
                 List.copyOf(hall.getActivities()),
-                List.copyOf(hall.getOfferings()));
+                List.copyOf(hall.getOfferings()),
+                toPricingResponse(hall.getPricing()));
+    }
+
+    private PricingResponse toPricingResponse(Pricing pricing) {
+        if (pricing == null) {
+            return null;
+        }
+        return new PricingResponse(pricing.getId(), pricing.getAmount(), pricing.getCurrency());
     }
 }

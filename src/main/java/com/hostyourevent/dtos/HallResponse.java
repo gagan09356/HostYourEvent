@@ -9,13 +9,21 @@ public class HallResponse {
     private final int capacity;
     private final List<String> activities;
     private final List<String> offerings;
+    private final PricingResponse pricing;
 
-    public HallResponse(Long id, String name, int capacity, List<String> activities, List<String> offerings) {
+    public HallResponse(
+            Long id,
+            String name,
+            int capacity,
+            List<String> activities,
+            List<String> offerings,
+            PricingResponse pricing) {
         this.id = id;
         this.name = name;
         this.capacity = capacity;
         this.activities = activities;
         this.offerings = offerings;
+        this.pricing = pricing;
     }
 
     public Long getId() {
@@ -36,5 +44,9 @@ public class HallResponse {
 
     public List<String> getOfferings() {
         return offerings;
+    }
+
+    public PricingResponse getPricing() {
+        return pricing;
     }
 }

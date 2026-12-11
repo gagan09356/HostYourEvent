@@ -1,5 +1,6 @@
 package com.hostyourevent.dtos;
 
+import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
@@ -24,6 +25,15 @@ public class AddressRequest {
     @NotBlank
     @Size(max = 255)
     private String pincode;
+
+    @NotBlank
+    @Email
+    @Size(max = 255)
+    private String email;
+
+    @NotBlank
+    @Size(max = 255)
+    private String phone;
 
     private Double latitude;
 
@@ -67,6 +77,22 @@ public class AddressRequest {
 
     public void setPincode(String pincode) {
         this.pincode = pincode;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public void setEmail(String email) {
+        this.email = email;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
     }
 
     public Double getLatitude() {
