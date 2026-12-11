@@ -8,6 +8,8 @@ public class AddressResponse {
     private final String state;
     private final String country;
     private final String pincode;
+    private final String email;
+    private final String phone;
     private final Double latitude;
     private final Double longitude;
 
@@ -18,6 +20,8 @@ public class AddressResponse {
             String state,
             String country,
             String pincode,
+            String email,
+            String phone,
             Double latitude,
             Double longitude) {
         this.id = id;
@@ -26,6 +30,8 @@ public class AddressResponse {
         this.state = state;
         this.country = country;
         this.pincode = pincode;
+        this.email = email;
+        this.phone = phone;
         this.latitude = latitude;
         this.longitude = longitude;
     }
@@ -52,6 +58,14 @@ public class AddressResponse {
 
     public String getPincode() {
         return pincode;
+    }
+
+    public String getEmail() {
+        return email;
+    }
+
+    public String getPhone() {
+        return phone;
     }
 
     public Double getLatitude() {

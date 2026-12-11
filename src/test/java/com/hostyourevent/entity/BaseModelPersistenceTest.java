@@ -55,6 +55,10 @@ class BaseModelPersistenceTest {
         Hall hall = new Hall();
         hall.setName("Main");
         hall.setCapacity(50);
+        Pricing pricing = new Pricing();
+        pricing.setAmount(new java.math.BigDecimal("50.00"));
+        pricing.setCurrency("INR");
+        hall.setPricing(pricing);
         venue.addHall(hall);
 
         Venue saved = venueRepository.save(venue);
@@ -150,6 +154,8 @@ class BaseModelPersistenceTest {
         address.setState("TX");
         address.setCountry("US");
         address.setPincode("00000");
+        address.setEmail("venue@example.com");
+        address.setPhone("555-0100");
         return address;
     }
 

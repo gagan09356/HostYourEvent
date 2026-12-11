@@ -7,6 +7,7 @@ import com.hostyourevent.config.UserPrincipal;
 import com.hostyourevent.dtos.AddressRequest;
 import com.hostyourevent.dtos.CreateVenueRequest;
 import com.hostyourevent.dtos.HallRequest;
+import com.hostyourevent.dtos.PricingRequest;
 import com.hostyourevent.dtos.UpdateVenueRequest;
 import com.hostyourevent.dtos.UpdateVenueStatusRequest;
 import com.hostyourevent.dtos.VenueResponse;
@@ -316,6 +317,8 @@ class VenueServiceTest {
         address.setState("TX");
         address.setCountry("US");
         address.setPincode("00000");
+        address.setEmail("venue@example.com");
+        address.setPhone("555-0100");
         return address;
     }
 
@@ -325,6 +328,10 @@ class VenueServiceTest {
         hall.setCapacity(capacity);
         hall.setActivities(activities);
         hall.setOfferings(offerings);
+        PricingRequest pricing = new PricingRequest();
+        pricing.setAmount(new java.math.BigDecimal("100.00"));
+        pricing.setCurrency("INR");
+        hall.setPricing(pricing);
         return hall;
     }
 

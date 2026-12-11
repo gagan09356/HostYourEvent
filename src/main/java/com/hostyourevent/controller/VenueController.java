@@ -2,6 +2,8 @@ package com.hostyourevent.controller;
 
 import com.hostyourevent.config.UserPrincipal;
 import com.hostyourevent.dtos.CreateVenueRequest;
+import com.hostyourevent.dtos.PricingRequest;
+import com.hostyourevent.dtos.PricingResponse;
 import com.hostyourevent.dtos.UpdateVenueRequest;
 import com.hostyourevent.dtos.UpdateVenueStatusRequest;
 import com.hostyourevent.dtos.VenueResponse;
@@ -76,6 +78,16 @@ public class VenueController {
     @DeleteMapping("/{id}")
     public ResponseEntity<VenueResponse> delete(Authentication authentication, @PathVariable Long id) {
         return ResponseEntity.ok(venueService.softDelete(requirePrincipal(authentication), id));
+    }
+
+    @PutMapping("/{venueId}/halls/{hallId}/pricing")
+    public ResponseEntity<PricingResponse> updateHallPricing(
+            Authentication authentication,
+            @PathVariable Long venueId,
+            @PathVariable Long hallId,
+            @Valid @RequestBody PricingRequest request) {
+        return ResponseEntity.ok(
+                venueService.updateHallPricing(requirePrincipal(authentication), venueId, hallId, request));
     }
 
     private UserPrincipal requirePrincipal(Authentication authentication) {
