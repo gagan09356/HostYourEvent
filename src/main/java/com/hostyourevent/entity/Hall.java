@@ -1,5 +1,6 @@
 package com.hostyourevent.entity;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
 import jakarta.persistence.ElementCollection;
@@ -7,6 +8,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import java.util.ArrayList;
 import java.util.List;
@@ -34,6 +36,9 @@ public class Hall extends BaseModel {
     @CollectionTable(name = "hall_offerings", joinColumns = @JoinColumn(name = "hall_id"))
     @Column(name = "offering", nullable = false)
     private List<String> offerings = new ArrayList<>();
+
+    @OneToOne(mappedBy = "hall", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private Pricing pricing;
 
     public Venue getVenue() {
         return venue;
@@ -73,5 +78,16 @@ public class Hall extends BaseModel {
 
     public void setOfferings(List<String> offerings) {
         this.offerings = offerings;
+    }
+
+    public Pricing getPricing() {
+        return pricing;
+    }
+
+    public void setPricing(Pricing pricing) {
+        this.pricing = pricing;
+        if (pricing != null) {
+            pricing.setHall(this);
+        }
     }
 }

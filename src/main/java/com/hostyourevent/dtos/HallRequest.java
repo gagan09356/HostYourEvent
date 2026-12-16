@@ -1,5 +1,6 @@
 package com.hostyourevent.dtos;
 
+import jakarta.validation.Valid;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -19,6 +20,10 @@ public class HallRequest {
     private List<@NotBlank @Size(max = 255) String> activities;
 
     private List<@NotBlank @Size(max = 255) String> offerings;
+
+    @NotNull
+    @Valid
+    private PricingRequest pricing;
 
     public String getName() {
         return name;
@@ -50,5 +55,13 @@ public class HallRequest {
 
     public void setOfferings(List<String> offerings) {
         this.offerings = offerings;
+    }
+
+    public PricingRequest getPricing() {
+        return pricing;
+    }
+
+    public void setPricing(PricingRequest pricing) {
+        this.pricing = pricing;
     }
 }

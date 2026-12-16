@@ -42,14 +42,17 @@ class VenueControllerTest {
                 "city": "Downtown",
                 "state": "TX",
                 "country": "US",
-                "pincode": "78701"
+                "pincode": "78701",
+                "email": "grand@example.com",
+                "phone": "555-1000"
               },
               "halls": [
                 {
                   "name": "Main",
                   "capacity": 100,
                   "activities": ["Wedding", "Conference"],
-                  "offerings": ["Catering", "AV"]
+                  "offerings": ["Catering", "AV"],
+                  "pricing": {"amount": 1500.00, "currency": "INR"}
                 }
               ]
             }
@@ -147,8 +150,9 @@ class VenueControllerTest {
                                     "country": "US",
                                     "pincode": "78702",
                                     "latitude": 30.2672,
-                                    "longitude": -97.7431
-                                  },
+                                    "longitude": -97.7431,
+                                    "email": "venue@example.com",
+                                    "phone": "555-0100"},
                                   "halls": []
                                 }
                                 """))
@@ -174,7 +178,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Empty Halls",
-                                  "address":{"street":"1 Uptown","city":"Uptown","state":"TX","country":"US","pincode":"00000"},
+                                  "address":{"street":"1 Uptown","city":"Uptown","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -339,7 +343,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Hijack",
-                                  "address":{"street":"9 Else","city":"Elsewhere","state":"TX","country":"US","pincode":"00000"},
+                                  "address":{"street":"9 Else","city":"Elsewhere","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -354,7 +358,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Nope",
-                                  "address":{"street":"9 Nowhere","city":"Nowhere","state":"TX","country":"US","pincode":"00000"},
+                                  "address":{"street":"9 Nowhere","city":"Nowhere","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -380,14 +384,15 @@ class VenueControllerTest {
                                     "city": "New Loc",
                                     "state": "TX",
                                     "country": "US",
-                                    "pincode": "11111"
+                                    "pincode": "11111","email":"venue@example.com","phone":"555-0100"
                                   },
                                   "halls": [
                                     {
                                       "name": "Replacement",
                                       "capacity": 50,
                                       "activities": ["Party"],
-                                      "offerings": ["Bar"]
+                                      "offerings": ["Bar"],
+                                      "pricing": {"amount": 100.00, "currency": "INR"}
                                     }
                                   ]
                                 }
@@ -428,8 +433,9 @@ class VenueControllerTest {
                                     "country": "US",
                                     "pincode": "00000",
                                     "latitude": 30.25,
-                                    "longitude": -97.75
-                                  },
+                                    "longitude": -97.75,
+                                    "email": "venue@example.com",
+                                    "phone": "555-0100"},
                                   "halls": []
                                 }
                                 """))
@@ -449,7 +455,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Has Halls",
-                                  "address":{"street":"1 Loc St","city":"Loc","state":"TX","country":"US","pincode":"00000"},
+                                  "address":{"street":"1 Loc St","city":"Loc","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -564,7 +570,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"  ",
-                                  "address":{"street":"1 Downtown","city":"Downtown","state":"TX","country":"US","pincode":"00000"},
+                                  "address":{"street":"1 Downtown","city":"Downtown","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -595,7 +601,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Named",
-                                  "address":{"street":"","city":"Downtown","state":"TX","country":"US","pincode":"00000"},
+                                  "address":{"street":"","city":"Downtown","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -610,7 +616,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Named",
-                                  "address":{"street":"1 St","city":"  ","state":"TX","country":"US","pincode":"00000"},
+                                  "address":{"street":"1 St","city":"  ","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -625,7 +631,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Named",
-                                  "address":{"street":"1 St","city":"Downtown","state":"","country":"US","pincode":"00000"},
+                                  "address":{"street":"1 St","city":"Downtown","state":"","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -640,7 +646,7 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Named",
-                                  "address":{"street":"1 St","city":"Downtown","state":"TX","country":"","pincode":"00000"},
+                                  "address":{"street":"1 St","city":"Downtown","state":"TX","country":"","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
@@ -655,11 +661,97 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name":"Named",
-                                  "address":{"street":"1 St","city":"Downtown","state":"TX","country":"US","pincode":"   "},
+                                  "address":{"street":"1 St","city":"Downtown","state":"TX","country":"US","pincode":"   ","email":"venue@example.com","phone":"555-0100"},
                                   "halls":[]
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void create_blankEmail_returns400() throws Exception {
+        mockMvc.perform(post("/venues")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(hostToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":"Named",
+                                  "address":{"street":"1 St","city":"Downtown","state":"TX","country":"US","pincode":"00000","email":"  ","phone":"555-0100"},
+                                  "halls":[]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void create_invalidEmail_returns400() throws Exception {
+        mockMvc.perform(post("/venues")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(hostToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":"Named",
+                                  "address":{"street":"1 St","city":"Downtown","state":"TX","country":"US","pincode":"00000","email":"not-an-email","phone":"555-0100"},
+                                  "halls":[]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void create_blankPhone_returns400() throws Exception {
+        mockMvc.perform(post("/venues")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(hostToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "name":"Named",
+                                  "address":{"street":"1 St","city":"Downtown","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":""},
+                                  "halls":[]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void putHallPricing_ownerUpdates_otherHostForbidden_nonInrRejected() throws Exception {
+        Long venueId = createVenueAs(hostToken, "Priced", "Austin");
+        MvcResult getResult = mockMvc.perform(get("/venues/" + venueId)
+                        .header(HttpHeaders.AUTHORIZATION, bearer(hostToken)))
+                .andExpect(status().isOk())
+                .andReturn();
+        Long hallId = jsonMapper
+                .readTree(getResult.getResponse().getContentAsByteArray())
+                .get("halls")
+                .get(0)
+                .get("id")
+                .asLong();
+
+        mockMvc.perform(put("/venues/" + venueId + "/halls/" + hallId + "/pricing")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(otherHostToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amount":250.00,"currency":"INR"}
+                                """))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/venues/" + venueId + "/halls/" + hallId + "/pricing")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(hostToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amount":250.00,"currency":"USD"}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/venues/" + venueId + "/halls/" + hallId + "/pricing")
+                        .header(HttpHeaders.AUTHORIZATION, bearer(hostToken))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"amount":250.00,"currency":"INR"}
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.amount").value(250.0))
+                .andExpect(jsonPath("$.currency").value("INR"));
     }
 
     @Test
@@ -686,8 +778,8 @@ class VenueControllerTest {
                         .content("""
                                 {
                                   "name": "Bad Cap",
-                                  "address":{"street":"1 Here","city":"Here","state":"TX","country":"US","pincode":"00000"},
-                                  "halls": [{"name":"H","capacity":0,"activities":[],"offerings":[]}]
+                                  "address":{"street":"1 Here","city":"Here","state":"TX","country":"US","pincode":"00000","email":"venue@example.com","phone":"555-0100"},
+                                  "halls": [{"name":"H","capacity":0,"activities":[],"offerings":[],"pricing":{"amount":100.00,"currency":"INR"}}]
                                 }
                                 """))
                 .andExpect(status().isBadRequest());
@@ -705,14 +797,15 @@ class VenueControllerTest {
                                     "city": "%s",
                                     "state": "TX",
                                     "country": "US",
-                                    "pincode": "00000"
+                                    "pincode": "00000","email":"venue@example.com","phone":"555-0100"
                                   },
                                   "halls": [
                                     {
                                       "name": "Main",
                                       "capacity": 100,
                                       "activities": ["Wedding"],
-                                      "offerings": ["Catering"]
+                                      "offerings": ["Catering"],
+                                      "pricing": {"amount": 100.00, "currency": "INR"}
                                     }
                                   ]
                                 }
